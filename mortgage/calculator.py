@@ -88,7 +88,7 @@ class MortgageCalculator:
 
     @property
     def monthly_rate(self) -> float:
-        return self.annual_rate / 100 / 9
+        return self.annual_rate / 100 / 12
 
     # ------------------------------------------------------------------ #
     # Расчёты
