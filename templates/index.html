@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ипотечный калькулятор</title>
+  <style>
+    :root { --bg:#f4f6f8; --card:#fff; --text:#1d2733; --muted:#6b7785;
+            --accent:#2f6fde; --err:#c0392b; --line:#e3e7ec; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+           background:var(--bg); color:var(--text); }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 32px 16px; }
+    h1 { margin: 0 0 4px; font-size: 28px; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border-radius: 12px; padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    label { display:block; font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+    input, select { width:100%; padding:10px; font-size:16px;
+                    border:1px solid var(--line); border-radius:8px; }
+    button { margin-top:18px; width:100%; padding:12px; font-size:16px; border:0;
+             border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+    .error { color: var(--err); margin-top: 12px; }
+    .kpi { display:flex; justify-content:space-between; padding:10px 0;
+           border-bottom:1px solid var(--line); }
+    .kpi b { font-variant-numeric: tabular-nums; }
+    table { width:100%; border-collapse: collapse; font-size: 14px;
+            font-variant-numeric: tabular-nums; }
+    th, td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { text-align: left; }
+    .scroll { max-height: 360px; overflow:auto; margin-top: 20px; }
+    footer { color: var(--muted); font-size: 12px; margin-top: 24px; text-align: center; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ипотечный калькулятор</h1>
+  <div class="sub">Расчёт ежемесячного платежа, переплаты и графика погашения</div>
+
+  <div class="grid">
+    <form class="card" method="post">
+      <label for="price">Стоимость недвижимости, ₽</label>
+      <input id="price" name="price" type="number" step="1000" min="1" value="{{ values.price|int }}" required>
+
+      <label for="down">Первоначальный взнос, ₽</label>
+      <input id="down" name="down" type="number" step="1000" min="0" value="{{ values.down|int }}" required>
+
+      <label for="rate">Ставка, % годовых</label>
+      <input id="rate" name="rate" type="number" step="0.01" min="0" value="{{ values.rate }}" required>
+
+      <label for="years">Срок, лет</label>
+      <input id="years" name="years" type="number" min="1" max="50" value="{{ values.years }}" required>
+
+      <label for="ptype">Тип платежа</label>
+      <select id="ptype" name="ptype">
+        <option value="annuity" {% if values.ptype == 'annuity' %}selected{% endif %}>Аннуитетный</option>
+        <option value="differentiated" {% if values.ptype == 'differentiated' %}selected{% endif %}>Дифференцированный</option>
+      </select>
+
+      <button type="submit">Рассчитать</button>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    </form>
+
+    <div class="card">
+      {% if result %}
+        <div class="kpi"><span>Сумма кредита</span><b>{{ "{:,.2f}".format(result.loan_amount).replace(",", " ") }} ₽</b></div>
+        <div class="kpi"><span>Первый платёж</span><b>{{ "{:,.2f}".format(result.monthly_payment_first).replace(",", " ") }} ₽</b></div>
+        <div class="kpi"><span>Последний платёж</span><b>{{ "{:,.2f}".format(result.monthly_payment_last).replace(",", " ") }} ₽</b></div>
+        <div class="kpi"><span>Всего выплат</span><b>{{ "{:,.2f}".format(result.total_paid).replace(",", " ") }} ₽</b></div>
+        <div class="kpi"><span>Переплата</span><b>{{ "{:,.2f}".format(result.overpayment).replace(",", " ") }} ₽</b></div>
+      {% else %}
+        <p style="color:var(--muted)">Введите параметры и нажмите «Рассчитать».</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if result %}
+  <div class="card scroll">
+    <table>
+      <thead><tr><th>Месяц</th><th>Платёж</th><th>Осн. долг</th><th>Проценты</th><th>Остаток</th></tr></thead>
+      <tbody>
+      {% for p in result.schedule %}
+        <tr><td>{{ p.month }}</td><td>{{ "%.2f"|format(p.payment) }}</td><td>{{ "%.2f"|format(p.principal) }}</td>
+            <td>{{ "%.2f"|format(p.interest) }}</td><td>{{ "%.2f"|format(p.balance) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <footer>Версия {{ version }} · развёрнуто через GitLab CI/CD</footer>
+</div>
+</body>
+</html>
