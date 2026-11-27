@@ -42,10 +42,10 @@
   <div class="grid">
     <form class="card" method="post">
       <label for="price">Стоимость недвижимости, ₽</label>
-      <input id="price" name="price" type="number" step="1000" min="1" value="{{ values.price|int }}" required>
+      <input id="price" name="price" type="number" step="0.01" min="1" value="{{ values.price|int }}" required>
 
       <label for="down">Первоначальный взнос, ₽</label>
-      <input id="down" name="down" type="number" step="1000" min="0" value="{{ values.down|int }}" required>
+      <input id="down" name="down" type="number" step="0.01" min="0" value="{{ values.down|int }}" required>
 
       <label for="rate">Ставка, % годовых</label>
       <input id="rate" name="rate" type="number" step="0.01" min="0" value="{{ values.rate }}" required>
@@ -90,7 +90,7 @@
   </div>
   {% endif %}
 
-  <footer>Версия {{ version }} · развёрнуто через GitLab CI/CD</footer>
+
 </div>
 </body>
 </html>

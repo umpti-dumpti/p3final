@@ -1,4 +1,4 @@
-# CI/CD для ипотечного калькулятора (GitHub Actions)
+
 # lint и test выполняются на облачных раннерах GitHub,
 # build и deploy — на self-hosted runner, установленном на продуктовой ВМ.
 
